@@ -155,9 +155,9 @@
   },
   "main": "electron/main.cjs",
   "build": {
-    "appId": "br.adv.skjuridico.pc",
-    "productName": "SK Juridico",
-    "executableName": "SK-Juridico",
+    "appId": "br.adv.skjuridico.pc.njuridico",
+    "productName": "SK Juridico (Jurídico)",
+    "executableName": "SK-Juridico-njuridico",
     "directories": {
       "output": "release"
     },
@@ -184,11 +184,12 @@
       "perMachine": false,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "SK Jurídico",
-      "artifactName": "SK-Juridico-Instalar.exe"
+      "shortcutName": "SK Juridico (Jurídico)",
+      "artifactName": "SK-Juridico-njuridico-Instalar.exe"
     },
     "portable": {
-      "artifactName": "SK-Juridico-sem-instalar.exe"
+      "artifactName": "SK-Juridico-njuridico-sem-instalar.exe"
     }
-  }
+  },
+  "portaDoPrograma": 9477
 }
