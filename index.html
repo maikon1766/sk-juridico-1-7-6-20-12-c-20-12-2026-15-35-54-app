@@ -1,80 +1,136 @@
-<!doctype html>
-<!-- SK-HUB -->
-<html lang="pt-BR">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>SK-Juridico-1-7-6-20-12-C 20-12-2026, 15-35-54</title>
-  <style>
-    :root{--bg:#0f1420;--card:#171e30;--line:#263048;--tx:#e6ebf5;--mut:#8a96b0;--acc:#4f8cff}
-    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) 0 24px}
-    header{position:sticky;top:0;background:var(--bg);padding:16px 16px 10px;z-index:2;border-bottom:1px solid var(--line);text-align:center}
-    .logo{width:72px;height:72px;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;background:var(--acc);color:var(--bg);font:bold 34px Georgia,serif;box-shadow:0 0 30px color-mix(in srgb,var(--acc) 35%,transparent);border:2px solid #fff}
-    h1{margin:0;font-size:20px;letter-spacing:2px;text-transform:uppercase}.sub{color:var(--acc);font-size:12px;letter-spacing:2px;margin:4px 0 10px}
-    input{width:100%;max-width:560px;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--tx);font:inherit}
-    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px;padding:16px;max-width:1200px;margin:0 auto}
-    a.app{display:flex;flex-direction:column;align-items:center;gap:8px;text-decoration:none;color:var(--tx);padding:14px 6px;border-radius:14px;border:1px solid transparent;transition:.15s}
-    a.app:hover,a.app:focus{background:var(--card);border-color:var(--line);outline:none;transform:translateY(-2px)}
-    .ic{width:62px;height:62px;border-radius:16px;display:grid;place-items:center;font-weight:800;font-size:23px;color:#fff;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.3)}
-    .ic.em{background:var(--card)!important;border:1px solid var(--line);font-size:32px}
-    .ic img{width:100%;height:100%;object-fit:cover}
-    .nm{font-size:12.5px;text-align:center;line-height:1.25;word-break:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-    .ds{font-size:10.5px;color:var(--mut);text-align:center}
-    .vazio{color:var(--mut);padding:30px 16px;text-align:center;grid-column:1/-1}
-    .info{text-align:center;color:var(--mut);font-size:12px;margin-top:10px}
-    .links{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:0 16px}
-    .links a{color:var(--tx);text-decoration:none;font-size:13px;padding:9px 16px;border:1px solid var(--line);border-radius:30px}
-    .links a:hover{background:var(--acc);color:var(--bg)}
-    #inst{position:fixed;right:16px;bottom:16px;padding:13px 20px;border:0;border-radius:40px;background:var(--acc);color:var(--bg);font-weight:bold;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.4);display:none;cursor:pointer}
-  </style>
-  <!-- PWA:inicio (gerado pelo Mini SK — pode refazer no painel 📱 PWA) -->
-  <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#0f1420">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="SK-Juridico-">
-  <link rel="icon" href="favicon.ico" sizes="any">
-  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <script>
-    if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
-      addEventListener('load', function () { navigator.serviceWorker.register('service-worker.js').catch(function (e) { console.warn('Service worker:', e); }); });
+<!doctype html><html><head><meta charset="utf-8"><style></style></head><body><script>/* =========================================================================
+   Caça-Bug — 40-ferramentas.js
+   Abre cada ferramenta (Cirurgião, Projeto Lab, Triagem, Perito…) DENTRO do app,
+   sem mexer no jeito delas funcionarem:
+   - entrega o projeto ativo automaticamente (não precisa importar de novo);
+   - faz "baixar" funcionar dentro delas (no celular e no APK);
+   - "📌 Guardar relatório" guarda o resultado na aba 📋 Relatórios.
+   Cada ferramenta fica em ferramentas/<nome>.js e se registra em
+   window.CB_FERRAMENTAS (dá para acrescentar outras depois).
+   A ferramenta continua aberta quando você troca de aba (não perde o que fez).
+   ========================================================================= */
+(function (SK) {
+  'use strict';
+  const REG = () => window.CB_FERRAMENTAS || [];
+  const abertas = new Map(); // id -> { frame, alimentado }
+  let atual = null;
+
+  // Entra no começo de cada ferramenta: faz "baixar" passar pelo app
+  const KIT = '<script>(function(){var H;try{H=parent.SK}catch(e){}if(!H||!H.download)return;' +
+    'function baixar(n,d){var b=(d&&typeof d.size==="number"&&typeof d.slice==="function")?d:new Blob([d]);H.download(n||"arquivo",b);}' +
+    'window.claude=window.claude||{use:function(n){return Promise.resolve(n==="downloads"?{save:function(o){baixar(o.filename,o.data);return Promise.resolve();}}:null);}};' +
+    'var G={},C=URL.createObjectURL;URL.createObjectURL=function(o){var u=C.apply(URL,arguments);try{if(o&&typeof o.size==="number")G[u]=o;}catch(e){}return u;};' +
+    'function tenta(a){var h=a.href||"";if(!a.hasAttribute("download"))return false;var n=a.getAttribute("download")||h.split("/").pop()||"arquivo";' +
+    'if(G[h]){baixar(n,G[h]);return true;}if(h.indexOf("data:")===0){fetch(h).then(function(r){return r.blob();}).then(function(b){baixar(n,b);});return true;}return false;}' +
+    'var K=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(tenta(this))return;return K.apply(this,arguments);};' +
+    'document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("a[download]");if(a&&tenta(a)){e.preventDefault();e.stopPropagation();}},true);' +
+    '})();<\/script>';
+
+  function comKit(html) {
+    const i = html.search(/<head[^>]*>/i);
+    if (i < 0) return KIT + html;
+    const f = html.indexOf('>', i) + 1;
+    return html.slice(0, f) + KIT + html.slice(f);
+  }
+
+  function lista() { return REG(); }
+  function porId(id) { return REG().find((f) => f.id === id); }
+
+  /** Espera a ferramenta ficar pronta (o __hub aparece depois que ela carrega). */
+  function esperarHub(frame, ms) {
+    return new Promise((ok) => {
+      const t0 = Date.now();
+      (function olha() {
+        let h = null;
+        try { h = frame.contentWindow && frame.contentWindow.__hub; } catch {}
+        if (h) return ok(h);
+        if (Date.now() - t0 > (ms || 15000)) return ok(null);
+        setTimeout(olha, 150);
+      })();
+    });
+  }
+
+  function criarFrame(f) {
+    const host = SK.$('#ferr-host');
+    const frame = document.createElement('iframe');
+    frame.className = 'ferr-frame';
+    frame.title = f.nome;
+    frame.setAttribute('allow', 'clipboard-read; clipboard-write; microphone; camera; fullscreen');
+    frame.srcdoc = comKit(f.html);
+    host.appendChild(frame);
+    const reg = { frame, alimentado: null };
+    abertas.set(f.id, reg);
+    return reg;
+  }
+
+  /** Recria o arquivo DENTRO da janela da ferramenta (algumas bibliotecas recusam arquivo vindo de fora). */
+  async function noFrame(frame, arq) {
+    const W = frame.contentWindow;
+    const bytes = new W.Uint8Array(await arq.arrayBuffer());
+    return new W.File([bytes], arq.name, { type: arq.type || 'application/zip' });
+  }
+
+  async function alimentar(id, forcar) {
+    const f = porId(id), reg = abertas.get(id), P = SK.projeto.ativo;
+    if (!f || !reg || !f.alimenta || !P) return;
+    if (!forcar && reg.alimentado === P.id) return;
+    const hub = await esperarHub(reg.frame);
+    if (!hub || !hub.abrir) { SK.toast('Esta ferramenta não recebeu o projeto sozinha: use o botão de importar dela.', 'error'); return; }
+    const arq = await SK.projeto.arquivoZip(P.id);
+    try { await hub.abrir(await noFrame(reg.frame, arq), 'A'); reg.alimentado = P.id; SK.toast('Projeto "' + P.nome + '" entregue ao ' + f.nome + '.'); }
+    catch (e) { SK.toast('Não consegui entregar o projeto: ' + e.message, 'error'); }
+  }
+
+  async function abrir(id) {
+    const f = porId(id);
+    if (!f) return;
+    SK.app.irPara('ferramenta');
+    atual = id;
+    SK.$('#ferr-titulo').textContent = f.icone + ' ' + f.nome;
+    SK.$('#ferr-mandar').hidden = !f.alimenta;
+    for (const [k, r] of abertas) r.frame.hidden = k !== id;
+    const reg = abertas.get(id) || criarFrame(f);
+    reg.frame.hidden = false;
+    if (f.alimenta && SK.projeto.ativo) alimentar(id);
+  }
+
+  /** Projeto Lab com duas versões (A e B): Comparar A × B dele, linha por linha. */
+  async function abrirComparacao(idA, idB) {
+    await abrir('projeto-lab');
+    const reg = abertas.get('projeto-lab');
+    const hub = await esperarHub(reg.frame);
+    if (!hub) { SK.toast('O Projeto Lab não carregou.', 'error'); return; }
+    await hub.abrir(await noFrame(reg.frame, await SK.projeto.arquivoZip(idA)), 'A');
+    await hub.abrir(await noFrame(reg.frame, await SK.projeto.arquivoZip(idB)), 'B');
+    reg.alimentado = null;
+    SK.toast('Projeto Lab: versão A e versão B carregadas.');
+  }
+
+  async function guardarRelatorio() {
+    const f = porId(atual), reg = abertas.get(atual);
+    if (!f || !reg) return;
+    let texto = '';
+    try { const h = reg.frame.contentWindow.__hub; if (h && h.relatorio) texto = String(await h.relatorio() || ''); } catch {}
+    if (!texto.trim()) {
+      let corpo = '';
+      try { corpo = reg.frame.contentDocument.body.innerText || ''; } catch {}
+      if (!corpo.trim()) { SK.toast('Ainda não há resultado para guardar nesta ferramenta.', 'error'); return; }
+      const ok = await SK.confirm('Esta ferramenta ainda não gerou um relatório próprio. Guardar o TEXTO DA TELA como está?', { okText: 'Guardar a tela' });
+      if (!ok) return;
+      texto = corpo;
     }
-  </script>
-  <!-- PWA:fim -->
-</head>
-<body>
-  <header><h1>SK-Juridico-1-7-6-20-12-C 20-12-2026, 15-35-54</h1><input id="q" type="search" placeholder="Procurar entre 1 apps…" autocomplete="off"><div class="info" id="info"></div></header>
-  <main class="grid" id="g"></main>
-  <button id="inst">📥 Instalar app</button>
-  <script>
-    // Lista gravada pelo Mini SK — está DENTRO deste arquivo, não no navegador.
-    // Funciona igual em qualquer celular e depois de instalar.
-    var APPS = [
- {
-  "n": "SK Jurídico — Assistente IA",
-  "d": "",
-  "u": "client/index.html",
-  "i": "client/icons/icon.svg",
-  "e": "",
-  "c": "hsl(80 62% 48%)",
-  "l": "SJ"
- }
-];
-    var g = document.getElementById('g'), q = document.getElementById('q');
-    function rec(){ try { return JSON.parse(localStorage.getItem('hub-recentes') || '[]'); } catch (e) { return []; } }
-    function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
-    function card(a){ var ic = a.e ? '<span class="ic em">' + esc(a.e) + '</span>' : '<span class="ic" style="background:' + a.c + '">' + (a.i ? '<img src="' + esc(a.i) + '" alt="" loading="lazy" onerror="this.parentNode.textContent=\'' + esc(a.l) + '\'">' : esc(a.l)) + '</span>';
-      return '<a class="app" href="' + esc(a.u) + '" data-u="' + esc(a.u) + '">' + ic + '<span class="nm">' + esc(a.n) + '</span>' + (a.d ? '<span class="ds">' + esc(a.d) + '</span>' : '') + '</a>'; }
-    function show(){ var t = q.value.trim().toLowerCase(); var r = rec(); var list = APPS.filter(function(a){ return !t || (a.n + ' ' + a.d + ' ' + a.u).toLowerCase().indexOf(t) >= 0; });
-      if (!t) list.sort(function(a,b){ var x = r.indexOf(a.u), y = r.indexOf(b.u); return (x < 0 ? 999 : x) - (y < 0 ? 999 : y); });
-      g.innerHTML = list.map(card).join('') || '<p class="vazio">Nada encontrado.</p>';
-      document.getElementById('info').textContent = '📊 ' + APPS.length + ' apps' + (!t && r.length ? ' · os usados por último aparecem primeiro' : ''); }
-    g.addEventListener('click', function(e){ var a = e.target.closest('a.app'); if (!a) return; var r = rec().filter(function(u){ return u !== a.dataset.u; }); r.unshift(a.dataset.u); try { localStorage.setItem('hub-recentes', JSON.stringify(r.slice(0, 30))); } catch (e) {} });
-    q.addEventListener('input', show); show();
-    var ev; addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); ev = e; document.getElementById('inst').style.display = 'block'; });
-    document.getElementById('inst').onclick = function(){ if (ev) { ev.prompt(); ev = null; this.style.display = 'none'; } };
-  </script>
-</body>
-</html>
+    const P = SK.projeto.ativo;
+    await SK.relatorios.guardar({ ferramenta: f.icone + ' ' + f.nome, projeto: P ? P.id : null, projetoNome: P ? P.nome : '(sem projeto)', texto });
+  }
+
+  function montarLista(box) {
+    const P = SK.projeto.ativo;
+    box.innerHTML = (P ? '<p class="muted">As ferramentas recebem o projeto <b>' + SK.esc(P.nome) + '</b> sozinhas.</p>' : '<p class="aviso">Nenhum projeto escolhido: as ferramentas abrem vazias (você importa dentro delas). Para elas receberem sozinhas, escolha um projeto na aba 📁 Projetos.</p>') +
+      '<div class="grade">' + lista().map((f) => '<button class="cartao-ferr" data-ferr="' + f.id + '"><span class="ic">' + f.icone + '</span><b>' + SK.esc(f.nome) + '</b><span class="muted small">' + SK.esc(f.desc) + '</span>' + (abertas.has(f.id) ? '<span class="tag">aberta</span>' : '') + '</button>').join('') + '</div>' +
+      '<p class="muted small">As ferramentas buscam alguns componentes na internet na primeira vez (leitor de .zip). Depois de abertas, continuam abertas enquanto o app estiver aberto.</p>';
+    box.querySelectorAll('[data-ferr]').forEach((b) => b.onclick = () => abrir(b.dataset.ferr));
+  }
+
+  SK.ferramentas = { lista, abrir, abrirComparacao, alimentar: () => alimentar(atual, true), guardarRelatorio, montarLista, comKit, get atual() { return atual; } };
+})(window.SK);
+</script></body></html>
